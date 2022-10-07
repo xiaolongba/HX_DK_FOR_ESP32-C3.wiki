@@ -459,9 +459,9 @@ static esp_ble_adv_params_t ble_adv_params = {
 而其他的地方基本不需要改动，直接将本章内容随附的[实验二代码工程](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_ind_event_privacy)直接拷贝至任意目录下并下载至开发板，即可看到每次上电复位或者15分钟之后，广播地址均会变化且广播地址类型为Random，但是最高的2位却一直是<code>0b10</code>，捉包的log如下：
 ![](https://docdisk.wireless-tech.cn/img/2022/10/08/adv_privacy_sinff_log_20221008003854327872.png)
 
-从捉包的图中可以看出，广播地址分别为<code>72:6f:0e:86:54:28</code>、<code>4d:e4:79:67:1f:8a</code>、<code>77:50:e5:5d:fd:21</code>，它们的最高有效性均为<code>0b10</code>，这同样与上述[4.1.2.3 可解析私有地址（Resolvable Private Address）](#4123-可解析私有地址resolvable-private-address)内容完全吻合，详情如[实验二代码工程](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_ind_event_privacy)中的捉包log所示。该实验仅仅是阐述Bluetooth LE隐私的作用，实际上只会在Bluetooth LE配对并绑定后才会使用到。
+从捉包的图中可以看出，广播地址分别为<code>72:6f:0e:86:54:28</code>、<code>4d:e4:79:67:1f:8a</code>、<code>77:50:e5:5d:fd:21</code>，它们的最高2位有效比特均为<code>0b10</code>，这同样与上述[4.1.2.3 可解析私有地址（Resolvable Private Address）](#4123-可解析私有地址resolvable-private-address)内容完全吻合，详情如[实验二代码工程](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_ind_event_privacy)中的捉包log所示。该实验仅仅是阐述Bluetooth LE隐私的作用，实际上只会在Bluetooth LE配对并绑定后才会使用到。
 ## 4.3.6 结语
-本章内容主要是讲述了如何利用现成的API函数，实现自定义的广播包内容和广播方式，加深对广播事件的了解及其巩固上述前面几个章节内容。
+本章内容主要是讲述了如何利用现成的API函数，实现自定义的广播包内容和广播方式，加深对广播事件的了解及其巩固上述前面几个章节的内容。
 
 # 4.4 可连接不可扫描非定向Bluetooth LE广播事件
 # 4.5 可连接不可扫描定向Bluetooth LE广播事件
