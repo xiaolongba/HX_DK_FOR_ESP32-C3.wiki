@@ -38,6 +38,8 @@
   - [代码剖析](#代码剖析)
     - [设备名](#设备名)
     - [广播参数](#广播参数)
+  - [实验一](#实验一)
+  - [实验二](#实验二)
 - [4.4 可连接不可扫描非定向Bluetooth LE广播事件](#44-可连接不可扫描非定向bluetooth-le广播事件)
 - [4.5 可连接不可扫描定向Bluetooth LE广播事件](#45-可连接不可扫描定向bluetooth-le广播事件)
 - [4.6 不可连接不可扫描非定向Bluetooth LE广播事件](#46-不可连接不可扫描非定向bluetooth-le广播事件)
@@ -403,14 +405,14 @@ Bluetooth LE设备的地址必须是公有地址或者静态地址，而不可�
       0x86,
   };
   ```
-而为了让手机app可以识别出中文的设备名，需要将其转换为UTF8编码格式，链接如下：
+为了让手机app可以识别出中文的设备名，需要将其转换为UTF8编码格式，链接如下：
 > https://www.qqxiuzi.cn/bianma/Unicode-UTF.php
 
-其中，<code>我是谁?</code>的UTF8编码就是<code>E68891E698AFE8B0813F</code>，扫描响应数据包中的设备名也是如此，即<code>48582D444B2DE59586</code>，而**0x0A**表示
+其中，<code>我是谁?</code>的UTF8编码就是<code>E68891E698AFE8B0813F</code>，扫描响应数据包中的设备名也是如此，即<code>48582D444B2DE59586</code>；从[4.2.4.1 传统广播包](#4241-传统广播包)中可知，**0x0A**表示该广播数据类型的长度 **（广播数据+广播数据类型）**，而**0x09**则是上述[4.2.4.3 广播数据类型](#4243-广播数据类型)中提及的广播数据类型，指的是完整设备名的意思。
 
 
 ### 广播参数
-
+配置完广播包的设备名之后，紧接着就配置以怎么样的方式将携带中文设备名的广播包发送出去，如下所示：
 ```c
 /**
  * 广播间隔：              100ms(默认值)
@@ -428,9 +430,28 @@ static esp_ble_adv_params_t ble_adv_params = {
     .adv_filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
 };
 ```
+其中，
+- ADV_INTERVAL，配置广播间隔为100ms，但最终的广播间隔会是100ms ± 0~10ms
 
+- ADV_TYPE_IND，配置的是可连接可扫描的非定向广播事件
+- BLE_ADDR_TYPE_PUBLIC，当前的广播地址类型为公有地址
+- ADV_CHNL_ALL，在3个广播信道上轮询发送广播PDUs，但是也可以选择其中的任何一个或者两个广播信道，取决于用户
+- ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY，这里指的是接受任何设备的扫描请求和连接请求，也就是上述[4.2.1.4.4 广播过滤策略](#42144-广播过滤策略)中提及的策略之一
 
+最后，将配置后的广播参数通过调用**esp_ble_gap_start_advertising(&ble_adv_params)** API函数即可将广播包按照上述的方式发送出去。
 
+## 实验一
+将本篇文章随附的[实验一代码工程](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_ind_event#%E6%8A%80%E6%9C%AF%E6%94%AF%E6%8C%81%E5%92%8C%E5%8F%8D%E9%A6%88)直接拷贝至任意目录下，然后编译下载至开发板即可实现可连接可扫描非定向Bluetooth LE广播包。如果下载并成功运行，那么我们可以从捉包器中看到下述的内容：
+- 广播数据包
+
+  ![](https://docdisk.wireless-tech.cn/img/2022/02/17/2022-02-17_211847_940427.png)
+- 扫描响应数据包
+  ![](https://docdisk.wireless-tech.cn/img/2022/02/17/2022-02-17_211942_936400.png)
+- 连接请求包
+  ![](https://docdisk.wireless-tech.cn/img/2022/10/07/connect_ind_20221007162548621853.png)
+
+从上述的捉包截图中可以看出，当前的可连接可扫描非定向广播事件是可以任何设备的扫描请求和连接请求，这显然与上述[4.2.1.4 广播事件类型](#4214-广播事件类型)中描述的内容是完全吻合的。
+## 实验二
 
 # 4.4 可连接不可扫描非定向Bluetooth LE广播事件
 # 4.5 可连接不可扫描定向Bluetooth LE广播事件
