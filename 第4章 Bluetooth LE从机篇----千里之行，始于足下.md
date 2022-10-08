@@ -473,7 +473,7 @@ static esp_ble_adv_params_t ble_adv_params = {
 
 从捉包的图中可以看出，广播地址分别为<code>72:6f:0e:86:54:28</code>、<code>4d:e4:79:67:1f:8a</code>、<code>77:50:e5:5d:fd:21</code>，它们的最高2位有效比特均为<code>0b10</code>，这同样与上述[4.1.2.3 可解析私有地址（Resolvable Private Address）](#4123-可解析私有地址resolvable-private-address)内容完全吻合，详情如[实验二代码工程](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_ind_event_privacy)中的捉包log所示。该实验仅仅是阐述Bluetooth LE隐私的作用，实际上只会在Bluetooth LE配对并绑定后才会使用到。
 ## 4.3.5 结语
-本章内容主要是讲述了如何利用现成的API函数，实现自定义的广播包内容和广播方式，加深对广播事件的了解及其巩固上述前面几个章节的内容。
+~~本章内容主要是讲述了如何利用现成的API函数，实现自定义的广播包内容和广播方式，加深对广播事件的了解及其巩固上述前面几个章节的内容~~。
 
 
 # 4.4 扩展广播
