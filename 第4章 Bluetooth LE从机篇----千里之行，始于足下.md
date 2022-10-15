@@ -524,11 +524,10 @@ static esp_ble_adv_params_t gs_m_ble_adv_params = {
 最后，将配置后的广播参数通过调用**esp_ble_gap_start_advertising(&ble_adv_params)** API函数即可将广播包按照上述的方式发送出去。
 
 ### 4.3.5.3 实验现象
-将随附的[实验三代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_direct_ind_ldc)工程直接拷贝至任意目录下并下载至开发板，然后就会向外广播低占空比的可连接不可扫描定向Bluetooth LE广播事件；此时，如果不是该广播所指定的目标地址设备向其发送连接请求，则直接被无视，否则马上建立链接。具体的捉包Log如下：
+将随附的[实验三代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_direct_ind_ldc)工程直接拷贝至任意目录下并下载至开发板，然后就会向外广播低占空比的可连接不可扫描定向Bluetooth LE广播事件；此时，如果不是该广播所指定的目标地址设备向其发送连接请求则直接被无视，否则马上建立链接，具体的捉包Log如下：
+![](https://docdisk.wireless-tech.cn/img/2022/10/16/adv_direct_ind_ldc_20221016003821706848.png)
 
-![](https://docdisk.wireless-tech.cn/img/2022/10/16/adv_direct_ind_ldc_20221016002141939718.png)
-
-从上图可知，当目标地址<code>7c:df:a1:bb:e6:61</code>设备发起连接请求时，则马上就建立了链接；而非目标地址的设备发起连接请求时，则没有任何反应，广播设备则继续广播。
+从上图可知，当目标地址<code>7c:df:a1:bb:e6:61</code>设备发起连接请求时，则马上就建立了链接；而非目标地址的设备发起连接请求时，则没有任何反应，广播设备则继续广播；该现象也是完全符合上述[4.2.1.4.3 定向与非定向](#42143-定向与非定向)中提及的内容，详情如[实验三代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_direct_ind_ldc)中的捉包log所示。
 
 ## 4.3.6 实验四，高占空比的可连接不可扫描定向Bluetooth LE广播
 ### 4.3.6.1 功能简介
