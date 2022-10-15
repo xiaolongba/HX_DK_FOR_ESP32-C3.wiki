@@ -484,7 +484,52 @@ static esp_ble_adv_params_t ble_adv_params = {
 ### 4.3.5.1 功能简介
 本实例以20ms的广播间隔，向外广播低占空比的可连接不可扫描的定向广播，需要注意的是该类型的广播是不携带任何广播内容的，只包括广播地址和发起者的地址。
 ### 4.3.5.2 广播参数
+与上述的[4.3.3 实验一，可连接可扫描非定向Bluetooth LE广播](#433-实验一可连接可扫描非定向bluetooth-le广播)和[4.3.4 实验二，带隐私功能的可连接可扫描非定向Bluetooth LE广播](#434-实验二带隐私功能的可连接可扫描非定向bluetooth-le广播)不同，该类型的广播包是不携带任何广播数据的，只有广播地址和目标地址，所以就不需要配置广播数据了，如设备名、UUID等。
+```c
+/**
+ * 广播间隔：              20ms(默认值)
+ * 广播事件类型：          低占空比的可连接不可扫描定向广播
+ * MAC地址类型：           公有地址，乐鑫自带的
+ * 广播信道：              37，38，39
+ * 广播过滤条件：          无
+ * 对端设备地址：          公有地址类型，7c:df:a1:bb:e6:61
+ */
+static esp_ble_adv_params_t gs_m_ble_adv_params = {
+    .adv_int_min = ADV_INTERVAL,         
+    .adv_int_max = ADV_INTERVAL,       
+    .adv_type = ADV_TYPE_DIRECT_IND_LOW,
+    .own_addr_type = BLE_ADDR_TYPE_PUBLIC,
+    .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
+    .peer_addr = {0x7c,0xdf,0xa1,0xbb,0xe6,0x61},
+    .channel_map = ADV_CHNL_ALL,
+    .adv_filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
+};
+```
+其中，
+- ADV_INTERVAL
+  配置广播间隔为20ms，但最终的广播间隔会是20ms ± 0~10ms，这也符合上述的[4.2.1.5 广播间隔](#4215-广播间隔)中提及的范围
+
+- ADV_TYPE_DIRECT_IND_LOW
+  表示当前是可连接不可扫描的定向广播事件
+- BLE_ADDR_TYPE_PUBLIC
+  当前的广播地址和目标地址类型都是公有地址
+
+- peer_addr
+  指定的目标地址，这里是小编手机的MAC地址
+- ADV_CHNL_ALL
+  在3个广播信道上轮询发送广播PDUs，但是也可以选择其中的任何一个或者两个广播信道，取决于用户
+- ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY
+  这里指的是接受任何设备的扫描请求和连接请求，也就是上述[4.2.1.4.4 广播过滤策略](#42144-广播过滤策略)中提及的策略之一
+
+最后，将配置后的广播参数通过调用**esp_ble_gap_start_advertising(&ble_adv_params)** API函数即可将广播包按照上述的方式发送出去。
+
 ### 4.3.5.3 实验现象
+将随附的[实验三代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_direct_ind_ldc)工程直接拷贝至任意目录下并下载至开发板，然后就会向外广播低占空比的可连接不可扫描定向Bluetooth LE广播事件；此时，如果不是该广播所指定的目标地址设备向其发送连接请求，则直接被无视，否则马上建立链接。具体的捉包Log如下：
+
+![](https://docdisk.wireless-tech.cn/img/2022/10/16/adv_direct_ind_ldc_20221016002141939718.png)
+
+从上图可知，当目标地址<code>7c:df:a1:bb:e6:61</code>设备发起连接请求时，则马上就建立了链接；而非目标地址的设备发起连接请求时，则没有任何反应，广播设备则继续广播。
+
 ## 4.3.6 实验四，高占空比的可连接不可扫描定向Bluetooth LE广播
 ### 4.3.6.1 功能简介
 本实例以小于等于3.75ms的广播间隔，向外广播高占空比的可连接不可扫描的定向广播，并持续1.28s 之后就停止广播，需要注意的是该类型的广播是不携带任何广播内容的，只包括广播地址和发起者的地址。
