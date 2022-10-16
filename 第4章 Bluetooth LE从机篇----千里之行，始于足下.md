@@ -52,6 +52,10 @@
     - [4.3.6.1 功能简介](#4361-功能简介)
     - [4.3.6.2 广播参数](#4362-广播参数)
     - [4.3.6.3 实验现象](#4363-实验现象)
+  - [4.3.7 实验五，不可连接不可扫描非定向Bluetooth LE广播](#437-实验五不可连接不可扫描非定向bluetooth-le广播)
+    - [4.3.7.1 功能简介](#4371-功能简介)
+    - [4.3.7.2 广播参数](#4372-广播参数)
+    - [4.3.7.3 实验现象](#4373-实验现象)
   - [4.3.9 结语](#439-结语)
 - [4.4 扩展广播](#44-扩展广播)
 - [4.4 可连接不可扫描非定向Bluetooth LE广播事件](#44-可连接不可扫描非定向bluetooth-le广播事件)
@@ -267,7 +271,7 @@ Bluetooth LE设备的地址必须是公有地址或者静态地址，而不可�
 
   小于等于**3.75ms**且广播总时长不超过**1.28s**，仅限可连接不可扫描定向广播事件
 
-其中，我们使用频次比较高的就是非定向广播和低占空比的定向广播 **（为了让广播更加地离散，它们还会在配置的广播间隔值上加上0~10ms的随机延时）**，而且它们涵盖了部分扩展广播；但是，周期广播和高占空比的定向广播则不会有0~10ms的随机延时的机制，至于它们之间的关系由下面的章节细述。
+其中，我们使用频次比较高的就是非定向广播和低占空比的定向广播 **（为了让广播更加地离散，它们还会在配置的广播间隔值上加上0~10ms的随机延时）** ，而且它们涵盖了部分扩展广播；但是，周期广播和高占空比的定向广播则不会有0~10ms的随机延时的机制，至于它们之间的关系在下面的章节细述。
 
 ## 4.2.2 广播PDU与广播事件的关系
 由上述的[4.2.1 广播事件](#421-广播事件)和[4.2.1.4 广播事件类型](#4214-广播事件类型)可知，广播事件是由多个广播PDUs组成，但是不同类型的广播事件，其所对应的广播PDUs是不一样的。换句话说，有些广播PDUs仅适用于一部分类型的广播事件，它们之间的关系如下：
@@ -533,9 +537,80 @@ static esp_ble_adv_params_t gs_m_ble_adv_params = {
 ### 4.3.6.1 功能简介
 本实例以小于等于3.75ms的广播间隔，向外广播高占空比的可连接不可扫描的定向广播，并持续1.28s 之后就停止广播，需要注意的是该类型的广播是不携带任何广播内容的，只包括广播地址和发起者的地址。
 ### 4.3.6.2 广播参数
+跟[4.3.5.2 广播参数](#4352-广播参数)中的配置基本是一样的，但是广播类型这里是**ADV_TYPE_DIRECT_IND_HIGH**，具体如下：
+```c
+/**
+ * 广播间隔：              20ms(默认值),这个必须要配置，但用不上
+ * 广播事件类型：          高占空比的可连接不可扫描定向广播
+ * MAC地址类型：           公有地址，乐鑫自带的
+ * 广播信道：              37，38，39
+ * 广播过滤条件：          无
+ * 对端设备地址：          公有地址类型，7c:df:a1:bb:e6:61
+ */
+static esp_ble_adv_params_t gs_m_ble_adv_params = {
+    .adv_int_min = ADV_INTERVAL,        //高占空比的最大广播间隔是3.75ms，但是此处的值用不上，但又比须符合常规广播的间隔要求， 
+    .adv_int_max = ADV_INTERVAL,        //即大于等于20ms
+    .adv_type = ADV_TYPE_DIRECT_IND_HIGH,
+    .own_addr_type = BLE_ADDR_TYPE_PUBLIC,
+    .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
+    .peer_addr = {0x7c,0xdf,0xa1,0xbb,0xe6,0x61},
+    .channel_map = ADV_CHNL_ALL,
+    .adv_filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
+};
+```
+从上述的代码注释可知，这里的广播间隔一定要配置且必须符合常规广播的要求，也就是[4.2.1.5 广播间隔](#4215-广播间隔)中提及的非定向广播和低占空比的定向广播，如果配置为20ms以下的话就会报错：
+> E (637) BT_BTC: Invalid advertisting interval parameters.
+E (637) Non-scannable-connectable ADV Demo in HDC mode: Adv start failed: ERROR 1
+
+但实际的广播间隔不受这个参数控制，最终还是受Bluetooth LE协议栈内部控制，也就是说协议栈内部会去调度这个广播间隔以及广播总时长。
 ### 4.3.6.3 实验现象
+将随附的[实验四代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_direct_ind_hdc)工程直接拷贝至任意目录下并下载至开发板，然后就会向外广播高占空比的可连接不可扫描定向Bluetooth LE广播事件；此时，如果不是该广播所指定的目标地址设备向其发送连接请求则直接被无视，否则马上建立链接；同时，广播间隔不宜大于3.75ms且总时长不会超过1.28s，具体的捉包Log如下：
+- 广播间隔
+  ![](https://docdisk.wireless-tech.cn/img/2022/10/16/adv_direct_event_hdc_interval_20221016134639525169.png)
+- 广播总时长
+  ![](https://docdisk.wireless-tech.cn/img/2022/10/16/adv_direct_event_hdc_duration_20221016134632888444.png)
 
+从上述的捉包log可知，广播间隔为<code>12.100322-12.098135=2.187ms</code>，而广播总长为<code>13.377687-12.098135=1.279552s</code>，这完全符合[4.2.1.4.3 定向与非定向](#42143-定向与非定向)中提及的小于等于3.75ms且广播总时长小于等于1.28s，详情如[实验四代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_direct_ind_hdc)中的捉包log所示。
 
+## 4.3.7 实验五，不可连接不可扫描非定向Bluetooth LE广播
+### 4.3.7.1 功能简介
+以100ms的广播间隔，向外广播设备名为**“红旭无线”**的不可连接不可扫描的非定向广播数据，期间不响应任何设备的连接请求和扫描请求；因此，在同等条件下，该类型的广播会比其他响应连接请求或扫描请求的广播的功耗要低，如[4.2.1.4.2 可扫描与不可扫描](#42142-可扫描与不可扫描)中提及的内容，不可连接不可扫描的非定向广播发送完广播PDUs之后，就会马上切换到下一信道而无须等待可能到来的连接请求或者扫描请求。
+
+### 4.3.7.2 广播参数
+跟[4.3.5.2 广播参数](#4352-广播参数)中的配置基本是一样的，但是广播类型这里是**ADV_TYPE_DIRECT_IND_HIGH**，具体如下：
+```c
+/**
+ * 广播间隔：              20ms(默认值),这个必须要配置，但用不上
+ * 广播事件类型：          高占空比的可连接不可扫描定向广播
+ * MAC地址类型：           公有地址，乐鑫自带的
+ * 广播信道：              37，38，39
+ * 广播过滤条件：          无
+ * 对端设备地址：          公有地址类型，7c:df:a1:bb:e6:61
+ */
+static esp_ble_adv_params_t gs_m_ble_adv_params = {
+    .adv_int_min = ADV_INTERVAL,        //高占空比的最大广播间隔是3.75ms，但是此处的值用不上，但又比须符合常规广播的间隔要求， 
+    .adv_int_max = ADV_INTERVAL,        //即大于等于20ms
+    .adv_type = ADV_TYPE_DIRECT_IND_HIGH,
+    .own_addr_type = BLE_ADDR_TYPE_PUBLIC,
+    .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
+    .peer_addr = {0x7c,0xdf,0xa1,0xbb,0xe6,0x61},
+    .channel_map = ADV_CHNL_ALL,
+    .adv_filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
+};
+```
+从上述的代码注释可知，这里的广播间隔一定要配置且必须符合常规广播的要求，也就是[4.2.1.5 广播间隔](#4215-广播间隔)中提及的非定向广播和低占空比的定向广播，如果配置为20ms以下的话就会报错：
+> E (637) BT_BTC: Invalid advertisting interval parameters.
+E (637) Non-scannable-connectable ADV Demo in HDC mode: Adv start failed: ERROR 1
+
+但实际的广播间隔不受这个参数控制，最终还是受Bluetooth LE协议栈内部控制，也就是说协议栈内部会去调度这个广播间隔以及广播总时长。
+### 4.3.7.3 实验现象
+将随附的[实验四代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_direct_ind_hdc)工程直接拷贝至任意目录下并下载至开发板，然后就会向外广播高占空比的可连接不可扫描定向Bluetooth LE广播事件；此时，如果不是该广播所指定的目标地址设备向其发送连接请求则直接被无视，否则马上建立链接；同时，广播间隔不宜大于3.75ms且总时长不会超过1.28s，具体的捉包Log如下：
+- 广播间隔
+  ![](https://docdisk.wireless-tech.cn/img/2022/10/16/adv_direct_event_hdc_interval_20221016134639525169.png)
+- 广播总时长
+  ![](https://docdisk.wireless-tech.cn/img/2022/10/16/adv_direct_event_hdc_duration_20221016134632888444.png)
+
+从上述的捉包log可知，广播间隔为<code>12.100322-12.098135=2.187ms</code>，而广播总长为<code>13.377687-12.098135=1.279552s</code>，这完全符合[4.2.1.4.3 定向与非定向](#42143-定向与非定向)中提及的小于等于3.75ms且广播总时长小于等于1.28s，详情如[实验四代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_direct_ind_hdc)中的捉包log所示。
 ## 4.3.9 结语
 ~~本章内容主要是讲述了如何利用现成的API函数，实现自定义的广播包内容和广播方式，加深对广播事件的了解及其巩固上述前面几个章节的内容~~。
 
