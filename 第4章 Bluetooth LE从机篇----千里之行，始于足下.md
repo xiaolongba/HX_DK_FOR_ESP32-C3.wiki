@@ -634,22 +634,38 @@ char device_name[] = {0xE7, 0xBA, 0xA2, 0xE6, 0x97, 0xAD, 0xE6, 0x97, 0xA0, 0xE7
 
 ## 4.3.9 实验七，基于广播过滤策略的可连接可扫描非定向Bluetooth LE广播
 ### 4.3.9.1 功能简介
-跟[4.3.3 实验一，可连接可扫描非定向Bluetooth LE广播](#433-实验一可连接可扫描非定向bluetooth-le广播)的功能简介是基本一样的，唯一不同的就是该类型的广播不响应连接请求。
+在[4.3.3 实验一，可连接可扫描非定向Bluetooth LE广播](#433-实验一可连接可扫描非定向bluetooth-le广播)的基本上，将指定设备的MAC地址添加至白名单中，只响应白名单的设备的连接请求和扫描请求，拒绝任何非白名单中的设备的连接请求和扫描请求。
 
 ### 4.3.9.2 广播参数
-除了广播类型变成**ADV_TYPE_SCAN_IND**，也就是不可连接可扫描广播的意思之外，其他的参数与[4.3.3 实验一，可连接可扫描非定向Bluetooth LE广播](#433-实验一可连接可扫描非定向bluetooth-le广播)中的配置是完全一样的。
+除了广播过滤策略变成**ADV_FILTER_ALLOW_SCAN_WLST_CON_WLST**之外，其他的参数与[4.3.3 实验一，可连接可扫描非定向Bluetooth LE广播](#433-实验一可连接可扫描非定向bluetooth-le广播)中的配置是完全一样的。此外，还广播过滤策略的函数，如下所示：
+```c
+/* 将公有地址为7c:df:a1:bb:e6:61加入到白名单中 */
+esp_bd_addr_t m_bd_addr={0x7c,0xdf,0xa1,0xbb,0xe6,0x61};
+if(esp_ble_gap_update_whitelist(true,m_bd_addr,BLE_WL_ADDR_TYPE_PUBLIC) == ESP_OK)
+{
+  ESP_LOGI(DEMO_TAG, "whitelist updated successfully");
+}
+else
+{
+  ESP_LOGI(DEMO_TAG, "whitelist updated failed"); 
+}
+```
+
+其中，<code>7c:df:a1:bb:e6:61</code>就是增加至白名单的设备之一。
 
 ### 4.3.9.3 实验现象
-将随附的[实验六代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_scan_ind)工程直接拷贝至任意目录下并下载至开发板，然后就会向外广播不可连接可扫描的非定向Bluetooth LE广播事件，期间将无视任意设备的连接请求但会响应扫描请求，该类型的广播的捉包log如下：
-- 广播数据包
-![](https://docdisk.wireless-tech.cn/img/2022/10/16/adv_scan_event_20221016222701745824.png)
-- 扫描响应数据包
-![](https://docdisk.wireless-tech.cn/img/2022/10/16/adv_scan_rsp_event_20221016222705971823.jpg)
+将随附的[实验七代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_ind_event_filter_policy)工程直接拷贝至任意目录下并下载至开发板，然后就会向外广播可连接可扫描的非定向Bluetooth LE广播事件，期间将只响应白名单中的设备的连接请求和扫描请求，该类型的广播的捉包log如下：
+- 无效的扫描请求
+![](https://docdisk.wireless-tech.cn/img/2022/10/18/adv_ind_event_filter_policy_failed_req_20221018000802893370.png)
+- 无效的连接请求
+![](https://docdisk.wireless-tech.cn/img/2022/10/18/adv_ind_event_filter_policy_failed_conn_20221018000808701697.png)
+- 有效的连接请求
+![](https://docdisk.wireless-tech.cn/img/2022/10/18/adv_ind_event_filter_policy_success_conn_20221018000910837615.png)
 
-更多详情请参考[实验六代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_scan_ind)中的捉包log。
+从上述的捉包log可知，非白名单的设备发送的请求均被直接忽略，只响应白名单内的设备的请求，更多详情请参考[实验七代码](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.3.adv_ind_event_filter_policy)中的捉包log。
 
 ## 4.3.9 结语
-~~本章内容主要是讲述了如何利用现成的API函数，实现自定义的广播包内容和广播方式，加深对广播事件的了解及其巩固上述前面几个章节的内容~~。
+本章内容主要是讲述了如何利用现有的API函数，实现传统广播事件、广播过滤策略以及隐私的功能，加深以及巩固了传统广播事件和上述前面几个章节相关内容的了解。
 
 
 # 4.4 扩展广播
