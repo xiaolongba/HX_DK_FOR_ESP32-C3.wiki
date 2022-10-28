@@ -373,6 +373,7 @@ Bluetooth LE设备的地址必须是公有地址或者静态地址，而不可�
 - 硬件平台
   - [HX-DK-商](https://item.taobao.com/item.htm?spm=a1z10.1-c-s.w4004-22286946226.12.7f292c2cfSNrZb&id=654877303965)开发板 * 1
   - USB 转 Type-C数据线 * 1
+  - [Bluetooth LE抓包器](https://item.taobao.com/item.htm?spm=a1z10.1-c.w4004-22286946226.5.7cb12c2cqH7SX9&id=638419575530) * 1
 - 软件平台
   - Visual Studio Code v1.71.2
   - Espressif IDF插件 v1.5.0
@@ -677,6 +678,8 @@ else
 
 具体的对应关系如下图所示：
 ![](https://docdisk.wireless-tech.cn/img/2022/10/27/extend_adv_relationshipexcalidraw_20221027230803194746.svg)
+
+为了加深巩固对扩展广播的理解，接下来将通过以下的不同实验来阐述扩展广播的新特性。
 
 
 # 4.5 扩展广播
