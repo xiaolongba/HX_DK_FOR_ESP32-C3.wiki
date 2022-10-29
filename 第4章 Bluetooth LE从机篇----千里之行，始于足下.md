@@ -698,13 +698,12 @@ else
 
 ## 4.4.3 实验一，可连接不可扫描非定向Bluetooth LE扩展广播
 ### 4.4.3.1 功能简介
-以100ms的广播间隔，向外广播设备名为 **“红旭无线”** 的可连接不可扫描的非定向扩展广播，并携带有47字节的自定义字符串信息：HX_Nonscannable_connectable_ext_adv_demo。
+以100ms的广播间隔，向外广播设备名为 **“红旭无线”** 的可连接不可扫描的非定向扩展广播，并携带有40字节的自定义字符串信息：**HX_Nonscannable_connectable_ext_adv_demo**。
 
 ### 4.4.3.2 广播参数
 相较于传统广播参数，扩展广播参数的配置会稍微复杂一点，但是万变不离其中，主要分为下述的三个步骤：
 1. 配置扩展广播参数
-   
-      ```c
+   ```c
       /**
       * 广播间隔：              100ms(默认值)
       * 广播事件类型：          可连接不可扫描定向广播，仅对扩展广播有效
@@ -729,7 +728,7 @@ else
           .scan_req_notif = false,
           .tx_power = 9,
       };
-    ```
+   ```
     其中，上述各参数的含义如下：
     - channel_map，广播的物理信道：当前是在37，38，39三个广播信道上，发送广播PDUs
     - filter_policy，广播过滤策略：这里是响应任意设备的扫描请求和连接请求
@@ -737,23 +736,65 @@ else
     - own_addr_type，MAC地址类型：本地设备的地址类型为公有地址
     - primary_phy，主要PHY：1M PHY
     - type，广播类型：该示例的广播类型为可连接不可扫描的非定向Bluetooth LE扩展广播
-    - secondary_phy，辅助PHY：辅助广播数据包的PHY
+    - secondary_phy，辅助PHY：辅助广播数据包的PHY，这里为2M PHY
     - sid，广播集ID：这里是0
     - max_skip，发送 AUX_ADV_IND 之前可以跳过的广播事件的最大数量
     - scan_req_notif，收到扫描请求PDU时，是否发送扫描请求通知：本示例是不发送扫描请求通知
     - tx_power，在广播物理信道上传输时的最大发射功率：此时为+9dBm
 
-    
-    从上述的参数中可以看出，比传统广播参数新增了一些参数。
-
+    从上述的参数中可以看出，比[4.3.3.2 广播参数](#4332-广播参数)中的传统广播参数新增了一些参数。然后调用**esp_ble_gap_ext_adv_set_params**函数即可完成扩展广播的参数配置。
 
 2. 配置扩展广播数据
+   ```c
+      /* 扩展广播原始数据 */
+    static uint8_t raw_ext_adv_data_1m[] = {
+      /* Flag */
+      0x02, 0x01, 0x06,
+      /* 设备名：红旭无线 */
+      0x0D, 0x09, 0xE7, 0xBA, 0xA2, 0xE6, 0x97, 0xAD, 0xE6, 0x97, 0xA0, 0xE7, 0xBA, 0xBF,
+      /* 制作商自定义数据 */
+      0x29, 0xFF, 'H', 'X', '_', 'N', 'o', 'n', 's', 'c', 'a', 'n', 'n', 'a', 'b', 'l', 'e', '_', 'c', 'o', 'n',
+      'n', 'e', 'c', 't', 'a', 'b', 'l', 'e', '_', 'e', 'x', 't', '_', 'a', 'd', 'v', '_', 'd', 'e', 'm', 'o'};
+    ```
+    手动构造扩展广播原始数据，这里仅填充了**完整设备名**和**制造商自定义数据**这两种广播数据类型的数据，最后调用**esp_ble_gap_config_ext_adv_data_raw**函数即可完成扩展广播数据的设置。
 3. 配置扩展广播的广播时长
+   
+   完成上述的二个步骤之后，最后配置该扩展广播的广播时长，如下：
+   ```c
+   /**
+    * 广播时长：               0，表示一直广播，除非停止
+    * 实例：                   0，表示当前是实例0
+    * 最大的扩展广播事件数：    0，表示一直都有扩展广播事件，除非超时或者停止
+    */
+   static esp_ble_gap_ext_adv_t m_gs_ble_ext_adv = {
+       .duration = 0,
+       .instance = 0,
+       .max_events = 0,
+   };
+   ```
+   其中，上述参数的具体含义如下：
+   - duration，扩展广播的持续时间：单位为10ms，范围为1(10ms)~65535(655,350ms)，0表示一直广播除非主动停止
+   - instance，实例：当前为0，如果有多个扩展广播，则在0的基础上加1，也就是说表示第几个扩展广播
+   - max_events，在终止扩展广播前，可以发送的最大扩展广播事件数，即便扩展广播的持续时间还未超时：范围为1~255，0表示可以一直发，除非超时
 
-
+  最后调用**esp_ble_gap_ext_adv_start**函数，就可以将上述配置的扩展广播数据，按照配置的参数和时长广播出去了。
 
 ### 4.4.3.3 实验现象
+将随附的[实验一](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_adv_aux_adv_ind)代码工程直接拷贝至任意目录下并下载至开发板，此时就可以看到可连接不可扫描非定向的Bluetooth LE扩展广播，从手机app中看到该扩展广播的内容如下：
+![](https://docdisk.wireless-tech.cn/img/2022/10/29/ext_adv_aux_adv_ind_app_20221029213005924904.jpg)
 
+而捉包Log的信息如下：
+- 扩展广播间隔
+  ![](https://docdisk.wireless-tech.cn/img/2022/10/29/ext_adv_interval_20221029214153888738.png)
+  上图中，我们可以看到扩展广播间隔 = <code>27.467361</code> - <code>27.362360</code> = <code>105ms</code>，其中<code>5ms</code>是附加的随机时延；
+- 辅助广播数据
+  ![](https://docdisk.wireless-tech.cn/img/2022/10/29/ext_adv_aux_adv_data_20221029214830889745.png)
+  上图中可以看到，所有的扩展广播数据在<code>数据信道24</code>上传输且超过了31字节，内容也跟我们配置的内容一致且采用的2M PHY来传输广播数据，这就是扩展广播与传统广播不同的地方；
+- 辅助连接请求
+  ![](https://docdisk.wireless-tech.cn/img/2022/10/29/ext_adv_aux_connect_ind_20221029215425492176.jpg)
+  上述是在<code>数据信道17</code>发起的连接请求，而对传统广播的设备只能在37、38、39中的任意一个信道中发送连接请求，这是因为所有的辅助广播数据均在数据信道上传输，所以想要与发送扩展广播的设备建立连接，只能在对应的数据信道上发送连接请求；
+
+更多的详情，请参考[实验一](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_adv_aux_adv_ind)中的捉包log所示。
 ## 4.4.4 实验二，可连接不可扫描非定向Bluetooth LE扩展广播
 ### 4.4.4.1 功能简介
 
