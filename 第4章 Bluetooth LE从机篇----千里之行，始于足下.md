@@ -76,6 +76,10 @@
     - [4.4.4.1 功能简介](#4441-功能简介)
     - [4.4.4.2 广播参数](#4442-广播参数)
     - [4.4.4.3 实验现象](#4443-实验现象)
+  - [4.4.5 实验三，不可连接不可扫描定向Bluetooth LE扩展广播](#445-实验三不可连接不可扫描定向bluetooth-le扩展广播)
+    - [4.4.5.1 功能简介](#4451-功能简介)
+    - [4.4.5.2 广播参数](#4452-广播参数)
+    - [4.4.5.3 实验现象](#4453-实验现象)
 - [4.5 扩展广播](#45-扩展广播)
 - [4.6 周期广播](#46-周期广播)
 - [4.7 链式广播](#47-链式广播)
@@ -812,7 +816,24 @@ else
 
 ![](https://docdisk.wireless-tech.cn/img/2022/11/09/directed_ext_adv_aux_ind_connection_20221109211530437789.png)
 
-其中，<code>db:88:d3:a2:4b:72</code>就是指定设备的MAC地址，当<code>db:88:d3:a2:4b:72</code>向开发板<code>7c:df:a1:bb:c7:29</code>发送连接请求时，则马上建立连接，而非指定的设备一方面在协议栈底层就已经自动过滤了该广播，即便强制发起连接请求也会被无视的。
+其中，<code>db:88:d3:a2:4b:72</code>就是指定设备的MAC地址，当<code>db:88:d3:a2:4b:72</code>向开发板<code>7c:df:a1:bb:c7:29</code>发送连接请求时，则马上建立连接，而非指定的设备在协议栈底层就已经自动过滤了该广播，即便强制发起连接请求也会被无视的。更多的详情，请参考[实验二](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.directed_ext_adv_aux_adv_ind)中附带的捉包log。
+
+## 4.4.5 实验三，不可连接不可扫描定向Bluetooth LE扩展广播
+### 4.4.5.1 功能简介
+以100ms的时间间隔，向外广播设备名为 **“红旭无线”** 的不可连接不可扫描的定向广播并携带有48字节的自定义字符串信息：**HX is showing u how to implement ext_adv feature**；这里所说的定向与上述[4.2.1.4.3 定向与非定向](#42143-定向与非定向)所述的是不同的，该类型的扩展广播用于只向指定的设备传送广播内容，并不是只响应指定设备的请求，但这不意味着其不能被其他非指定设备所扫描得到，其仍然可以被其他扫描者扫描得到，只不过人家觉得不是给它的数据，协议栈在底层直接过滤掉了。
+
+### 4.4.5.2 广播参数
+基本上与上述的[4.4.3.2 广播参数](#4432-广播参数)的一致，只不过扩展广播类型变为下述的配置：
+> ESP_BLE_GAP_SET_EXT_ADV_PROP_DIRECTED | ESP_BLE_GAP_SET_EXT_ADV_PROP_INCLUDE_TX_PWR
+### 4.4.5.3 实验现象
+将随附的[实验三](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.non_scannable_non_connectable_directed_ext_adv)代码工程直接拷贝至任意目录下并下载至开发板，此时开发板就会向外广播不可连接不可扫描定向的Bluetooth LE扩展广播；这里指定的设备是小编本人手机的蓝牙MAC地址，所以当使用手机APP扫描时，是可以在扫描列表中找到该广播内容的，如下图所示：
+
+<img src=https://docdisk.wireless-tech.cn/img/2022/11/09/non_scannable_non_connectable_ext_adv_app_20221109233012046285.jpg width = "400" height = "" alt="" align=center />
+
+然而，如果指定的不是小编本人的手机，那么手机APP列表中就查找不到该广播内容，但是对于捉包器而言则是不会去判断是定向还是非定向，它会将所有扫描到的广播内容均显示出来，如下图所示：
+![](https://docdisk.wireless-tech.cn/img/2022/11/09/non_scannable_non_connectable_directed_ext_adv_20221109234022388795.png)
+
+这里，<code>7c:df:a1:bb:c7:29</code>是开发板的Bluetooth LE的MAC地址，而<code>e4:05:f8:0d:b3:9c</code>则是小编手机的蓝牙MAC地址，可以看出开发板不断地发送广播包，但目标地址都是小编手机的蓝牙；更多的详情，请参考[实验三](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.non_scannable_non_connectable_directed_ext_adv)中附带的捉包log。
 
 # 4.5 扩展广播
 # 4.6 周期广播
