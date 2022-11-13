@@ -946,16 +946,29 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 ```
 
 ### 4.4.7.3 实验现象
+将随附的[实验五](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_adv)代码工程直接拷贝至任意目录下并下载至开发板，此时开发板就会向外广播不可连接不可扫描非定向的Bluetooth LE周期扩展广播，详情如下：
 
+---
+捉包log待更新
 ## 4.4.8 实验六，不可连接不可扫描非定向Bluetooth LE链式周期扩展广播
 ### 4.4.8.1 功能简介
 ### 4.4.8.2 广播参数
 ### 4.4.8.3 实验现象
+---
+捉包log待更新
 
 ## 4.4.9 实验七，不可连接不可扫描非定向Bluetooth LE匿名扩展广播
 ### 4.4.9.1 功能简介
+从Bluetooth LE v5.0开始，广播是可以不携带广播地址的，但仅限于不可连接不可扫描的扩展广播，关于这一点我们也可以从[4.2.2.2 扩展广播PDU](#4222-扩展广播pdu)中得知，其中不可连接不可扫描广播事件的广播地址是可选的；这里以100ms的时间间隔，向外广播设备名为 **“红旭无线”** 的不可连接不可扫描的非定向匿名扩展广播并携带有48字节的自定义字符串信息：**HX is showing u how to implement ext_adv feature**为例。
+
 ### 4.4.9.2 广播参数
+基本上与上述的[4.4.3.2 广播参数](#4432-广播参数)的一致，只不过扩展广播类型变为下述的配置：
+> ESP_BLE_GAP_SET_EXT_ADV_PROP_ANON_ADV
 ### 4.4.9.3 实验现象
+将随附的[实验七](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.anonymous_ext_adv)代码工程直接拷贝至任意目录下并下载至开发板，此时开发板就会向外广播不可连接不可扫描非定向的Bluetooth LE匿名扩展广播，详情如下：
+![](https://docdisk.wireless-tech.cn/img/2022/11/13/anonymous_ext_adv_20221113222240695832.png)
+
+从上述的捉包Log可知，此时不管是广播信道还是数据信道，不可连接不可扫描的广播包均不携带广播地址，这与本实验的预期是完全符合的；更多的详情，请参考[实验七](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.anonymous_ext_adv)中附带的捉包log。
 
 ## 4.4.10 实验八，广播集
 ### 4.4.10.1 功能简介
