@@ -908,7 +908,7 @@ for (uint16_t i = 0; i < MAX_ADV_DATA_LEN-17; i++)
 
 ## 4.4.7 实验五，不可连接不可扫描非定向Bluetooth LE周期扩展广播
 ### 4.4.7.1 功能简介
-除了辅助广播、链式广播之外，Bluetooth LE v5.0还新增了一个周期广播，使用该类型的广播的设备可以同时跟若干个其他的Bluetooth LE设备进行数据同步，这在Bluetooth LE v5.0之前是无法想象的，这里以100ms的扩展广播间隔以及25ms、100ms、150ms的周期广播间隔，向外广播周期广播为例；由于周期广播是伴随在辅助广播包之后的，所以辅助广播是必选的，其中辅助广播的设备名是：**hx_ext_adv_2m**，而周期广播的设备名是：**hx_ble5.0_periodic_adv**。
+除了辅助广播、链式广播之外，Bluetooth LE v5.0还新增了一个周期广播，使用该类型的广播的设备可以同时跟若干个其他的Bluetooth LE设备进行数据同步，这在Bluetooth LE v5.0之前是无法想象的，这里以100ms的扩展广播间隔以及20ms、100ms、150ms的周期广播间隔，向外广播周期广播为例；由于周期广播是伴随在辅助广播包之后的，所以辅助广播是必选的，其中辅助广播的设备名是：**hx_ext_adv_2m**，而周期广播的设备名是：**hx_ble5.0_periodic_adv**。
 
 ### 4.4.7.2 广播参数
 基本上与上述的[4.4.3.2 广播参数](#4432-广播参数)的一致，只不过扩展广播类型变为下述的配置：
@@ -948,8 +948,10 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 ### 4.4.7.3 实验现象
 将随附的[实验五](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_adv)代码工程直接拷贝至任意目录下并下载至开发板，此时开发板就会向外广播不可连接不可扫描非定向的Bluetooth LE周期扩展广播，详情如下：
 
----
-捉包log待更新
+- 100ms扩展广播间隔+20ms周期广播间隔
+
+- 100ms扩展广播间隔+100ms周期广播间隔
+- 100ms扩展广播间隔+150ms周期广播间隔
 ## 4.4.8 实验六，不可连接不可扫描非定向Bluetooth LE链式周期扩展广播
 ### 4.4.8.1 功能简介
 ### 4.4.8.2 广播参数
@@ -972,7 +974,132 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 
 ## 4.4.10 实验八，广播集
 ### 4.4.10.1 功能简介
-在Bluetooth LE v5.0之前，如果想要同时发送几包不同广播数据内容的广播包，则需要不断地去更新广播数据内容，但是从Bluetooth LE v5.0之后起，可以一次性同时发送最大**240包**不同广播数据内容的不同类型的广播包，简称为广播集。本实验以100ms的时间间隔，同时向外广播4组不同类型不同广播数据内容的广播包，简而言之就是4组不同的广播并行工作。
+在Bluetooth LE v5.0之前，如果想要同时发送几包不同广播数据内容的广播包，则需要不断地去更新广播数据内容，但是从Bluetooth LE v5.0之后起，可以一次性同时发送最大**240包**不同广播数据内容的不同类型的广播包，简称为广播集。本实验以不同的广播间隔，同时向外广播4组不同类型不同广播数据内容的广播包，简而言之就是4组不同的广播并行工作。
 ### 4.4.10.2 广播参数
-### 4.4.10.3 实验现象
+从形式上与上述的[4.4.3.2 广播参数](#4432-广播参数)是一致的，只不过这里分成了四组不同类型的广播参数，关键代码如下：
+1. 第一组
+    ```c
+    /**
+      * 广播间隔：              100ms(默认值)
+      * 广播事件类型：          可连接可扫描非定向广播，ADV_IND
+      * MAC地址类型：           公共地址，乐鑫自带的
+      * 广播信道：              37，38，39
+      * 广播过滤条件：          无
+      * 首要物理层：            1M
+      * 次要物理层：            1M
+      */
 
+    static esp_ble_gap_ext_adv_params_t m_gs_ble_legacy_adv_params = {
+        .channel_map = ADV_CHNL_ALL,
+        .filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
+        .interval_min = ADV_SET1_INTERVAL,
+        .interval_max = ADV_SET1_INTERVAL,
+        .own_addr_type = BLE_ADDR_TYPE_PUBLIC,
+        // .peer_addr = {0xE0, 0xB6, 0x55, 0xBE, 0x1A, 0xB5},
+        // .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
+        .primary_phy = ESP_BLE_GAP_PRI_PHY_1M,
+        .type = ESP_BLE_GAP_SET_EXT_ADV_PROP_LEGACY_IND,
+        .secondary_phy = ESP_BLE_GAP_PRI_PHY_1M,
+        .sid = 0,
+        .max_skip = 0,
+        .scan_req_notif = false,
+        // .tx_power = 9,
+    };
+    ```
+
+2. 第二组
+    ```c
+    /**
+     * 广播间隔：              90ms(默认值)
+    * 广播事件类型：          不可连接不可扫描非定向扩展广播
+    * MAC地址类型：           公共地址，乐鑫自带的
+    * 广播信道：              37，38，39
+    * 广播过滤条件：          无
+    * 首要物理层：            1M
+    * 次要物理层：            1M
+    */
+
+    static esp_ble_gap_ext_adv_params_t m_gs_ble_ext_adv_params_1M = {
+        .channel_map = ADV_CHNL_ALL,
+        .filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
+        .interval_min = ADV_SET2_INTERVAL,
+        .interval_max = ADV_SET2_INTERVAL,
+        .own_addr_type = BLE_ADDR_TYPE_PUBLIC,
+        // .peer_addr = {0xE0, 0xB6, 0x55, 0xBE, 0x1A, 0xB5},
+        // .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
+        .primary_phy = ESP_BLE_GAP_PRI_PHY_1M,
+        .type = ESP_BLE_GAP_SET_EXT_ADV_PROP_NONCONN_NONSCANNABLE_UNDIRECTED,
+        .secondary_phy = ESP_BLE_GAP_PRI_PHY_1M,
+        .sid = 1,
+        .max_skip = 0,
+        .scan_req_notif = false,
+        // .tx_power = 9,
+    };
+    ```
+3. 第三组
+   ```c
+   /**
+    * 广播间隔：              80ms(默认值)
+    * 广播事件类型：          不可连接可扫描非定向扩展广播
+    * MAC地址类型：           公共地址，乐鑫自带的
+    * 广播信道：              37，38，39
+    * 广播过滤条件：          无
+    * 首要物理层：            1M
+    * 次要物理层：            2M
+    */
+
+   static esp_ble_gap_ext_adv_params_t m_gs_ble_ext_adv_params_2M = {
+       .channel_map = ADV_CHNL_ALL,
+       .filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
+       .interval_min = ADV_SET3_INTERVAL,
+       .interval_max = ADV_SET3_INTERVAL,
+       .own_addr_type = BLE_ADDR_TYPE_PUBLIC,
+       // .peer_addr = {0xE0, 0xB6, 0x55, 0xBE, 0x1A, 0xB5},
+       // .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
+       .primary_phy = ESP_BLE_GAP_PRI_PHY_1M,
+       .type = ESP_BLE_GAP_SET_EXT_ADV_PROP_SCANNABLE,
+       .secondary_phy = ESP_BLE_GAP_PHY_2M,
+       .sid = 2,
+       .max_skip = 0,
+       .scan_req_notif = false,
+       // .tx_power = 9,
+   };
+   ```
+4. 第四组
+   ```c
+   /**
+    * 广播间隔：              120ms(默认值)
+    * 广播事件类型：          可连接不可扫描非定向扩展广播
+    * MAC地址类型：           公共地址，乐鑫自带的
+    * 广播信道：              37，38，39
+    * 广播过滤条件：          无
+    * 首要物理层：            1M
+    * 次要物理层：            CODED PHY
+    */
+
+   static esp_ble_gap_ext_adv_params_t m_gs_ble_ext_adv_params_coded = {
+       .channel_map = ADV_CHNL_ALL,
+       .filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
+       .interval_min = ADV_SET4_INTERVAL,
+       .interval_max = ADV_SET4_INTERVAL,
+       .own_addr_type = BLE_ADDR_TYPE_PUBLIC,
+       // .peer_addr = {0xE0, 0xB6, 0x55, 0xBE, 0x1A, 0xB5},
+       // .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
+       .primary_phy = ESP_BLE_GAP_PRI_PHY_1M,
+       .type = ESP_BLE_GAP_SET_EXT_ADV_PROP_CONNECTABLE,
+       .secondary_phy = ESP_BLE_GAP_PHY_CODED,
+       .sid = 3,
+       .max_skip = 0,
+       .scan_req_notif = false,
+       // .tx_power = 9,
+   };
+   ```
+从上述的代码片段可知，是四组不同类型、不同广播间隔的广播；至于，对应各自所携带的广播数据，因为比较简单所以这里不花费太多的篇幅，详情可以参考[实验十](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.multi_adv)的源码工程。
+
+### 4.4.10.3 实验现象
+将随附的[实验十](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.multi_adv)代码工程直接拷贝至任意目录下并下载至开发板，此时开发板就会向外广播四组不同类型的广播包，详情如下：
+1. 可连接可扫描非定向广播
+   
+2. 不可连接不可扫描非定向扩展广播
+3. 不可连接可扫描非定向扩展广播
+4. 可连接不可扫描非定向扩展广播
