@@ -966,7 +966,7 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 将随附的[实验六](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_chained_adv)代码工程直接拷贝至任意目录下并下载至开发板，此时开发板就会向外广播不可连接不可扫描非定向的Bluetooth LE链式周期扩展广播，详情如下所示：
 ![](https://docdisk.wireless-tech.cn/img/2022/11/18/ext_periodic_chain_20ms_20221118231538437538.png)
 
-同理，橙色表示的是带辅助广播数据的扩展广播间隔，均为**100ms+10ms**的随机时延；而蓝色表示的则是周期广播间隔，从上图中可以看出密密麻麻的链式广播数据，而且可以看到有部分已经丢失并未捉到，这是因为周期广播间隔太小且所携带的数据太大，而导致捉包器出现漏捕获的情况，这是正常现象；更多的详情，请参考[实验六](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_chained_adv)中附带的捉包log。
+同理，橙色表示的是带辅助广播数据 **（由3x ADV_EXT_IND + 1x AUX_ADV_IND组成）** 的扩展广播间隔，均为**100ms+10ms**的随机时延；而蓝色表示的则是周期广播 **（1x AUX_SYNC_IND + 由若干个AUX_CHAIN_IND组成）** 间隔，从上图中可以看出密密麻麻的链式广播数据，而且可以看到有部分已经丢失并未捉到，这是因为周期广播间隔太小且所携带的数据太大，而导致捉包器出现漏捕获的情况，这是正常现象；更多的详情，请参考[实验六](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_chained_adv)中附带的捉包log。
 
 ## 4.4.9 实验七，不可连接不可扫描非定向Bluetooth LE匿名扩展广播
 ### 4.4.9.1 功能简介
