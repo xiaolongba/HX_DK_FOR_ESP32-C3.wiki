@@ -949,9 +949,14 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 将随附的[实验五](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_adv)代码工程直接拷贝至任意目录下并下载至开发板，此时开发板就会向外广播不可连接不可扫描非定向的Bluetooth LE周期扩展广播，详情如下：
 
 - 100ms扩展广播间隔+20ms周期广播间隔
-
+  ![](https://docdisk.wireless-tech.cn/img/2022/11/18/ext_periodic_25ms_20221118212825251186.png)
 - 100ms扩展广播间隔+100ms周期广播间隔
+  ![](https://docdisk.wireless-tech.cn/img/2022/11/18/ext_periodic_100ms_20221118213138610664.png)
 - 100ms扩展广播间隔+150ms周期广播间隔
+  ![](https://docdisk.wireless-tech.cn/img/2022/11/18/ext_periodic_150ms_20221118213158354069.png)
+
+从上述三幅图可以看出，橙色的是带辅助广播数据的扩展广播间隔，均为**100ms+10ms**的随机时延；而蓝色的则是不同的周期广播间隔，不管大于、不于还是等于带辅助广播数据的扩展广播间隔，周期广播均可以正常工作，只不过是将周期广播穿插在不同的带辅助广播数据扩展广播间隔的中间。
+
 ## 4.4.8 实验六，不可连接不可扫描非定向Bluetooth LE链式周期扩展广播
 ### 4.4.8.1 功能简介
 ### 4.4.8.2 广播参数
