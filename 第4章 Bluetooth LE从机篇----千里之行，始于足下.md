@@ -343,7 +343,7 @@ Bluetooth LE设备的地址必须是公有地址或者静态地址，而不可�
 - ADV_EXT_IND--->AUX_ADV_IND，只携带一个辅助广播PDU
   ![](https://docdisk.wireless-tech.cn/img/2022/09/27/adv_ext_aux_advexcalidraw_20220927220512591777.svg)
 
-  在37，38，39三个广播信道上发送的ADV_EXT_INDs，携带有下一个在数据通道传输的辅助广播PDU信道、隔多长时间在数据通道传输辅助广播PDU等信息，紧接着就会在指定的数据通道上继续传输辅助广播PDU，可以参考[4.4.3 实验一，可连接不可扫描非定向Bluetooth LE扩展广播](#443-实验一可连接不可扫描非定向bluetooth-le扩展广播)，巩固上述的了解。
+  在37，38，39三个广播信道上发送的ADV_EXT_INDs，携带有下一个在数据通道传输的辅助广播PDU信道、隔多长时间在数据通道传输辅助广播PDU等信息，紧接着就会在指定的数据通道上继续传输辅助广播PDU，详情可以参考[4.4.3 实验一，可连接不可扫描非定向Bluetooth LE扩展广播](#443-实验一可连接不可扫描非定向bluetooth-le扩展广播)，巩固上述的了解。
 
 - ADV_EXT_IND--->AUX_ADV_IND--->AUX_CHAIN_IND……，携带一个辅助广播PDU + 若干个链式广播PDUs
   ![](https://docdisk.wireless-tech.cn/img/2022/09/27/adv_ext_aux_adv_aux_chainexcalidraw_20220927221208038616.svg)
@@ -353,12 +353,12 @@ Bluetooth LE设备的地址必须是公有地址或者静态地址，而不可�
 - ADV_EXT_IND--->AUX_ADV_IND--->AUX_SYNC_IND，只携带一个辅助广播PDU + 一个周期广播PDU
   ![](https://docdisk.wireless-tech.cn/img/2022/09/27/adv_ext_aux_adv_aux_syncexcalidraw_20220927222133391703.svg)
   
-  所谓周期扩展广播间隔，其实就是两个AUX_SYNC_IND之间的时间间隔，所以其可以小于正常的广播间隔，也就是图示中所述的广播间隔，但也可以大于正常的广播间隔；比如广播间隔是100ms，那么周期扩展广播也可以是20ms，但也可以是150ms，只不过此时广播间隔只有一个AUX_SYNC_IND。
+  所谓周期扩展广播间隔，其实就是两个AUX_SYNC_IND之间的时间间隔，所以其可以小于正常的广播间隔，也就是图示中所述的广播间隔，但也可以大于正常的广播间隔；比如广播间隔是100ms，那么周期扩展广播也可以是25ms，但也可以是150ms，只不过此时广播间隔只有一个AUX_SYNC_IND，详情可以参考[4.4.7 实验五，不可连接不可扫描非定向Bluetooth LE周期扩展广播](#447-实验五不可连接不可扫描非定向bluetooth-le周期扩展广播)。
 
 - ADV_EXT_IND--->AUX_ADV_IND--->AUX_SYNC_IND--->AUX_CHAIN_IND……，只携带一个辅助广播PDU + 一个周期广播PDU + 若干个链式广播PDUs
   ![](https://docdisk.wireless-tech.cn/img/2022/09/27/adv_ext_aux_adv_aux_sync_aux_chainexcalidraw_20220927230152266027.svg)
 
-  同理，当一个周期广播PDU不够填充的话，可以接着以AUX_CHAIN_IND继续在数据通道上传输直至所有的辅助广播PDUs发送完成。
+  同理，当一个周期广播PDU不够填充的话，可以接着以AUX_CHAIN_IND继续在数据通道上传输直至所有的辅助广播PDUs发送完成，详情可以参考[4.4.8 实验六，不可连接不可扫描非定向Bluetooth LE链式周期扩展广播](#448-实验六不可连接不可扫描非定向bluetooth-le链式周期扩展广播)。
 
 ## 4.2.3 广播PHY
 通过前面的内容，我们知道蓝牙规范v5.0之后，新增了2M和CODED PHY，所以传统的广播就不适用于新的PHY，但是扩展广播则支持新的PHY，它们之间的关系如下：
@@ -908,7 +908,7 @@ for (uint16_t i = 0; i < MAX_ADV_DATA_LEN-17; i++)
 
 ## 4.4.7 实验五，不可连接不可扫描非定向Bluetooth LE周期扩展广播
 ### 4.4.7.1 功能简介
-除了辅助广播、链式广播之外，Bluetooth LE v5.0还新增了一个周期广播，使用该类型的广播的设备可以同时跟若干个其他的Bluetooth LE设备进行数据同步，这在Bluetooth LE v5.0之前是无法想象的，这里以100ms的扩展广播间隔以及20ms、100ms、150ms的周期广播间隔，向外广播周期广播为例；由于周期广播是伴随在辅助广播包之后的，所以辅助广播是必选的，其中辅助广播的设备名是：**hx_ext_adv_2m**，而周期广播的设备名是：**hx_ble5.0_periodic_adv**。
+除了辅助广播、链式广播之外，Bluetooth LE v5.0还新增了一个周期广播，使用该类型的广播的设备可以同时跟若干个其他的Bluetooth LE设备进行数据同步，这在Bluetooth LE v5.0之前是无法想象的，这里以100ms的扩展广播间隔以及25ms、100ms、150ms的周期广播间隔，向外广播周期广播为例；由于周期广播是伴随在辅助广播包之后的，所以辅助广播是必选的，其中辅助广播的设备名是：**hx_ext_adv_2m**，而周期广播的设备名是：**hx_ble5.0_periodic_adv**。
 
 ### 4.4.7.2 广播参数
 基本上与上述的[4.4.3.2 广播参数](#4432-广播参数)的一致，只不过扩展广播类型变为下述的配置：
@@ -948,21 +948,25 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 ### 4.4.7.3 实验现象
 将随附的[实验五](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_adv)代码工程直接拷贝至任意目录下并下载至开发板，此时开发板就会向外广播不可连接不可扫描非定向的Bluetooth LE周期扩展广播，详情如下：
 
-- 100ms扩展广播间隔+20ms周期广播间隔
+- 100ms扩展广播间隔+25ms周期广播间隔
   ![](https://docdisk.wireless-tech.cn/img/2022/11/18/ext_periodic_25ms_20221118212825251186.png)
 - 100ms扩展广播间隔+100ms周期广播间隔
   ![](https://docdisk.wireless-tech.cn/img/2022/11/18/ext_periodic_100ms_20221118213138610664.png)
 - 100ms扩展广播间隔+150ms周期广播间隔
   ![](https://docdisk.wireless-tech.cn/img/2022/11/18/ext_periodic_150ms_20221118213158354069.png)
 
-从上述三幅图可以看出，橙色的是带辅助广播数据的扩展广播间隔，均为**100ms+10ms**的随机时延；而蓝色的则是不同的周期广播间隔，不管大于、不于还是等于带辅助广播数据的扩展广播间隔，周期广播均可以正常工作，只不过是将周期广播穿插在不同的带辅助广播数据扩展广播间隔的中间。
+从上述三幅图可以看出，橙色的是带辅助广播数据的扩展广播间隔，均为**100ms+10ms**的随机时延；而蓝色的则是不同的周期广播间隔，不管大于、不于还是等于带辅助广播数据的扩展广播间隔，周期广播均可以正常工作，只不过是将周期广播穿插在不同的带辅助广播数据扩展广播间隔的中间；更多的详情，请参考[实验五](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_adv)中附带的捉包log。
 
 ## 4.4.8 实验六，不可连接不可扫描非定向Bluetooth LE链式周期扩展广播
 ### 4.4.8.1 功能简介
+该实验的功能与[4.4.6 实验四，不可连接不可扫描非定向Bluetooth LE链式扩展广播](#446-实验四不可连接不可扫描非定向bluetooth-le链式扩展广播)是基本上一致的，只不过Bluetooth LE链式扩展广播的链式广播数据是跟在辅助广播数据后面，而Bluetooth LE链式周期广播的链式广播数据则是跟在同步广播数据后面。
 ### 4.4.8.2 广播参数
+基本上与上述的[4.4.7.2 广播参数](#4472-广播参数)的一致，唯一不同的就是将广播数据的长度扩展至1650字节，与[4.4.6.2 广播参数](#4462-广播参数)中的描述是一样的。
 ### 4.4.8.3 实验现象
----
-捉包log待更新
+将随附的[实验六](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_chained_adv)代码工程直接拷贝至任意目录下并下载至开发板，此时开发板就会向外广播不可连接不可扫描非定向的Bluetooth LE链式周期扩展广播，详情如下所示：
+![](https://docdisk.wireless-tech.cn/img/2022/11/18/ext_periodic_chain_20ms_20221118231538437538.png)
+
+同理，橙色表示的是带辅助广播数据的扩展广播间隔，均为**100ms+10ms**的随机时延；而蓝色表示的则是周期广播间隔，从上图中可以看出密密麻麻的链式广播数据，而且可以看到有部分已经丢失并未捉到，这是因为周期广播间隔太小且所携带的数据太大，而导致捉包器出现漏捕获的情况，这是正常现象；更多的详情，请参考[实验六](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_chained_adv)中附带的捉包log。
 
 ## 4.4.9 实验七，不可连接不可扫描非定向Bluetooth LE匿名扩展广播
 ### 4.4.9.1 功能简介
