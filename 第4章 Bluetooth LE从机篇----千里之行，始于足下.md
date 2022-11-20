@@ -1107,8 +1107,9 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 
 ### 4.4.10.3 实验现象
 将随附的[实验十](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.multi_adv)代码工程直接拷贝至任意目录下并下载至开发板，此时开发板就会向外广播四组不同类型的广播包，详情如下：
-1. 可连接可扫描非定向广播
-   
-2. 不可连接不可扫描非定向扩展广播
-3. 不可连接可扫描非定向扩展广播
-4. 可连接不可扫描非定向扩展广播
+
+![](https://docdisk.wireless-tech.cn/img/2022/11/21/multi_adv_20221121000826462488.png)
+
+通过上述的捉包Log可以看到，当使用了广播集功能之后，设备可以同时发出四组不同类型、不同广播间隔、不同广播数据的广播，更多的详情可以参考[实验十](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.multi_adv)的捉包Log。
+
+
