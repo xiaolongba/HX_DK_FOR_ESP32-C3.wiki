@@ -100,6 +100,7 @@
     - [4.4.10.1 功能简介](#44101-功能简介)
     - [4.4.10.2 广播参数](#44102-广播参数)
     - [4.4.10.3 实验现象](#44103-实验现象)
+  - [4.4.11 结语](#4411-结语)
 
 # 4.1 Bluetooth LE地址类型
 在Bluetooth LE领域中，地址是每个Bluetooth LE设备不可或缺的重要组成部分，通过这个地址就可以找到并识别出这个Bluetooth LE设备，不然根本无法分清如果周边存在多个Bluetooth LE设备的话；那么，本章内容将细述Bluetooth LE地址类型及其作用。
@@ -1112,4 +1113,6 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 
 通过上述的捉包Log可以看到，当使用了广播集功能之后，设备可以同时发出四组不同类型、不同广播间隔、不同广播数据的广播，更多的详情可以参考[实验十](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.multi_adv)的捉包Log。
 
+## 4.4.11 结语
+本章内容，基本上介绍了Bluetooth LE v5.0的所有广播新特性的实现，是对[4.2 Bluetooth LE广播的基础概念](#42-bluetooth-le广播的基础概念)章节内容的巩固；其中，不可连接可扫描定向Bluetooth LE广播事件和不可连接可扫描非定向Bluetooth LE广播事件的实现与上述所描述的实验大同小异，所以就不再上述的实验章节中花费太多的篇幅；但是有一点需要注意的是，这两种广播事件类型在传输辅助广播PDU时，Adv Data域是不允许携带内容的，详情可以参考[4.2.2.2 扩展广播PDU](#4222-扩展广播pdu)。
 
