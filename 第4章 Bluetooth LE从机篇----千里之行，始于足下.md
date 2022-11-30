@@ -347,12 +347,12 @@ Bluetooth LE设备的地址必须是公有地址或者静态地址，而不可�
   在37，38，39三个广播信道上发送的ADV_EXT_INDs，携带有下一个在数据通道传输的辅助广播PDU信道、隔多长时间在数据通道传输辅助广播PDU等信息，紧接着就会在指定的数据通道上继续传输辅助广播PDU，详情可以参考[4.4.3 实验一，可连接不可扫描非定向Bluetooth LE扩展广播](#443-实验一可连接不可扫描非定向bluetooth-le扩展广播)，巩固上述的了解。
 
 - ADV_EXT_IND--->AUX_ADV_IND--->AUX_CHAIN_IND……，携带一个辅助广播PDU + 若干个链式广播PDUs
-  ![](https://docdisk.wireless-tech.cn/img/2022/09/27/adv_ext_aux_adv_aux_chainexcalidraw_20220927221208038616.svg)
+  ![](https://docdisk.wireless-tech.cn/img/2022/11/30/adv_ext_aux_adv_aux_chainexcalidraw_20221130121824351773.svg)
 
   上面的图示，可以很清楚地看到当需要发送的辅助广播PDUs，一个辅助PDU不够填充的话，可以接着以AUX_CHAIN_IND继续在数据通道上传输直至所有的辅助广播PDUs发送完成，详情可以参考[4.4.6 实验四，不可连接不可扫描非定向Bluetooth LE链式扩展广播](#446-实验四不可连接不可扫描非定向bluetooth-le链式扩展广播)了解更多的内容。
 
 - ADV_EXT_IND--->AUX_ADV_IND--->AUX_SYNC_IND，只携带一个辅助广播PDU + 一个周期广播PDU
-  ![](https://docdisk.wireless-tech.cn/img/2022/09/27/adv_ext_aux_adv_aux_syncexcalidraw_20220927222133391703.svg)
+  ![](https://docdisk.wireless-tech.cn/img/2022/11/30/adv_ext_aux_adv_aux_sync_aux_chainexcalidraw_20221130121938966088.svg)
   
   所谓周期扩展广播间隔，其实就是两个AUX_SYNC_IND之间的时间间隔，所以其可以小于正常的广播间隔，也就是图示中所述的广播间隔，但也可以大于正常的广播间隔；比如广播间隔是100ms，那么周期扩展广播也可以是25ms，但也可以是150ms，只不过此时广播间隔只有一个AUX_SYNC_IND，详情可以参考[4.4.7 实验五，不可连接不可扫描非定向Bluetooth LE周期扩展广播](#447-实验五不可连接不可扫描非定向bluetooth-le周期扩展广播)。
 
@@ -956,7 +956,7 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 - 100ms扩展广播间隔+150ms周期广播间隔
   ![](https://docdisk.wireless-tech.cn/img/2022/11/18/ext_periodic_150ms_20221118213158354069.png)
 
-从上述三幅图可以看出，橙色的是带辅助广播数据的扩展广播间隔，均为**100ms+10ms**的随机时延；而蓝色的则是不同的周期广播间隔，不管大于、不于还是等于带辅助广播数据的扩展广播间隔，周期广播均可以正常工作，只不过是将周期广播穿插在不同的带辅助广播数据扩展广播间隔的中间；更多的详情，请参考[实验五](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_adv)中附带的捉包log。
+从上述三幅图可以看出，橙色的是带辅助广播数据的扩展广播间隔，均为**100ms+10ms**的随机时延；而蓝色的则是不同的周期广播间隔，不管大于、小于还是等于带辅助广播数据的扩展广播间隔，周期广播均可以正常工作，只不过是将周期广播穿插在不同的带辅助广播数据扩展广播间隔的中间；更多的详情，请参考[实验五](https://code.wireless-tech.cn/HX_DK_SHANG/Source_Code_For_Tutorial/files/master/4.4.ext_periodic_adv)中附带的捉包log。
 
 ## 4.4.8 实验六，不可连接不可扫描非定向Bluetooth LE链式周期扩展广播
 ### 4.4.8.1 功能简介
