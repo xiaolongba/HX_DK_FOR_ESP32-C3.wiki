@@ -103,6 +103,7 @@
   - [4.4.11 结语](#4411-结语)
 - [4.5 Profile](#45-profile)
   - [4.5.1 服务](#451-服务)
+    - [4.5.1.1 服务定义](#4511-服务定义)
   - [4.5.2 特征](#452-特征)
 
 # 4.1 Bluetooth LE地址类型
@@ -1130,10 +1131,20 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 1. 主要服务（Primary Service）
 2. 次要服务（Secondary Service）
 
-日常在Bluetooth LE设备上见到的服务，基本上都是主要服务，其提供可单独使用的设备功能的服务。次要服务是提供与主要服务相关联的设备的附加功能的服务，并且从设备上的至少一个主要服务中被包括。简单地说，就是主要服务用于提供设备的主要功能，而次要服务则提供辅助功能；因此，次要服务是可选的，基本上很少被使用，但是在某些场景下还是非常有用的：
+日常在Bluetooth LE设备上见到的服务，基本上都是主要服务，其提供可单独使用的设备功能的服务。次要服务是提供与主要服务相关联的设备的附加功能的服务，并且至少被设备上的一个主要服务包括；简单地说，就是主要服务用于提供设备的主要功能，而次要服务则提供辅助功能；因此，次要服务是可选的，基本上很少被使用，但是在某些场景下还是非常有用的：
 
 1. 减少服务发现的时间
 2. 当次要服务被多个服务引用时，可以大大减少内存空间
 3. 当需要兼容旧的设备，但同时又有新增功能，则可以使用次要服务
 
+其中，Included Service就等同于Secondary Service，只不过是参照物不同而导致不同的命名。也就是说，当服务在创建时的类型不是Primary Service，那么就叫Secondary Service；而当Secondary Service被其他服务引用时，就叫Included Service。
+
+<img src=https://docdisk.wireless-tech.cn/img/2022/12/04/proximity_included_service_20221204220016126721.jpg width = "400" height = "" alt="" align=center />
+
+从上图中，我们可以看到Tx Power服务就是Secondary Service，它被Link Loss和Battery Service同时引用；所以，当在进行Include Service查找时，就会同时将Included Service指向Tx Power，如下图所示：
+
+![](https://docdisk.wireless-tech.cn/img/2022/12/04/proximity_included_service_discover_20221204220957798782.png)
+
+### 4.5.1.1 服务定义
+服务定义 **(Service Definition)** 包含一个服务申明 **(Service Declaration)**，可能包含包括定义 **(Include Definition)** 和 特征定义 **(Characteristic Definition)**，在下一个服务申明前到达最大属性句柄时结束。
 ## 4.5.2 特征
