@@ -1135,16 +1135,20 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 
 1. 减少服务发现的时间
 2. 当次要服务被多个服务引用时，可以大大减少内存空间
-3. 当需要兼容旧的设备，但同时又有新增功能，则可以使用次要服务
+3. 当需要兼容旧的设备，但同时又要新增功能，则可以使用次要服务
 
-其中，Included Service就等同于Secondary Service，只不过是参照物不同而导致不同的命名。也就是说，当服务在创建时的类型不是Primary Service，那么就叫Secondary Service；而当Secondary Service被其他服务引用时，就叫Included Service。
+其中，[4.5 Profile](#45-profile)章节中的Profile层次图提及的Included Service就等同于Secondary Service，只不过是参照物不同而导致不同的命名。也就是说，当服务在创建时的类型不是Primary Service，那么就叫Secondary Service；而当Secondary Service被其他服务引用时，其他服务就叫它Included Service。
 
 <img src=https://docdisk.wireless-tech.cn/img/2022/12/04/proximity_included_service_20221204220016126721.jpg width = "400" height = "" alt="" align=center />
 
-从上图中，我们可以看到Tx Power服务就是Secondary Service，它被Link Loss和Battery Service同时引用；所以，当在进行Include Service查找时，就会同时将Included Service指向Tx Power，如下图所示：
+从上图中，我们可以看到Tx Power服务就是Secondary Service，它被Link Loss和Battery Service同时引用，那么这两个服务称Tx Power服务为Included Service；所以，当在进行Include Service查找时，就会同时将Included Service指向Tx Power，如下图所示：
 
 ![](https://docdisk.wireless-tech.cn/img/2022/12/04/proximity_included_service_discover_20221204220957798782.png)
 
 ### 4.5.1.1 服务定义
-服务定义 **(Service Definition)** 包含一个服务申明 **(Service Declaration)**，可能包含包括定义 **(Include Definition)** 和 特征定义 **(Characteristic Definition)**，在下一个服务申明前到达最大属性句柄时结束。
+服务定义 **(Service Definition)** 包含一个服务申明 **(Service Declaration)**，还可能包含包括定义 **(Include Definition)** 和 特征定义 **(Characteristic Definition)**，这也就是说，服务定义的顺序如下：
+> Service Declaration ---> Include Definitions(>=0) ---> Characteristic Definitions(>=0)
+
+其中，服务定义在下一个服务申明前或到达最大属性句柄时结束。
+
 ## 4.5.2 特征
