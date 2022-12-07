@@ -104,6 +104,7 @@
 - [4.5 Profile](#45-profile)
   - [4.5.1 服务](#451-服务)
     - [4.5.1.1 服务定义](#4511-服务定义)
+      - [4.5.1.1.1 UUID](#45111-uuid)
   - [4.5.2 特征](#452-特征)
 
 # 4.1 Bluetooth LE地址类型
@@ -1146,9 +1147,27 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 ![](https://docdisk.wireless-tech.cn/img/2022/12/04/proximity_included_service_discover_20221204220957798782.png)
 
 ### 4.5.1.1 服务定义
-服务定义 **(Service Definition)** 包含一个服务申明 **(Service Declaration)**，还可能包含包括定义 **(Include Definition)** 和 特征定义 **(Characteristic Definition)**，这也就是说，服务定义的顺序如下：
-> Service Declaration ---> Include Definitions(>=0) ---> Characteristic Definitions(>=0)
+服务定义 **(Service Definition)** 包含一个服务申明 **(Service Declaration)** ，还可能包含包括定义 **(Include Definition)** 和 特征定义 **(Characteristic Definition)** ，这也就是说，服务定义的顺序如下：
+> Service Declaration $\dashrightarrow$ Include Definitions(>=0) $\dashrightarrow$ Characteristic Definitions(>=0)
 
 其中，服务定义在下一个服务申明前或到达最大属性句柄时结束。
+
+众所周知，服务是Bluetooth LE设备不可或缺的重要组成部分，它是蓝牙规范抽象出来的词汇，用于帮助人类更好地理解；然而，对于Bluetooth LE设备而言，它没有 **"服务"** 这一说，只有属性。属性是Bluetooth LE设备的最小组成单元；因此，服务申明也是由若干个属性组成，如下所示：
+
+|  属性句柄   | 属性类型  |  属性值   | 属性权限  |
+|  ----  | ----  |----  | ----  |
+| 0xNNNN  | UUID 0x2800 $\dashrightarrow$ «主要服务» <br>或者<br>UUID 0x2801 $\dashrightarrow$ «次要服务» |16-bit 标准服务UUID<br>或者<br>128-bit UUID 自定义服务UUID|只读,无须认证或授权|
+#### 4.5.1.1.1 UUID
+从上文可知，服务的UUID分为**16bit**和**128bit**；其实本质上所有的UUID都是128bit，但是为了减少数据传输时的开销，所以蓝牙联盟提前定义了一些标准的服务或者特征，而它们全部用16bit UUID来表示；而那些不是蓝牙联盟定义的服务或者特征UUID，则必须采用128bit来表示。当然，如果需要将自己的128bit的UUID变成16bit的UUID，则可以向蓝牙联盟申请并支付3000美金即可。Bluetooth_Base_UUID and has the value 00000000-0000-1000-8000-
+00805F9B34FB. 
+0x180F -> Battery Service UUID (128-bit UUID: 0000180F-0000-1000-8000-00805F9B34FB)
+0x2A00 -> Device Name Characteristic UUID (128-bit UUID: 00002A00-0000-1000-8000-00805F9B34FB)
+
+128-bit value = 16-bit-value * 2^96 + BluetoothBaseUUID
+
+So, to create a UUID for your custom services and characteristics you would:
+
+Use a website such as [GUID Generator](https://www.guidgenerator.com/online-guid-generator.aspx) to generate a UUID (or multiple UUIDs)
+Make sure it does not conflict with a reserved UUID (avoid any containing  XXXXXXXX-0000-1000-8000-00805F9B34FB where XXXXXXXX is any number)
 
 ## 4.5.2 特征
