@@ -1158,6 +1158,11 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 |  ----  | ----  |----  | ----  |
 | 0xNNNN  | UUID 0x2800 $\dashrightarrow$ «主要服务» <br>或者<br>UUID 0x2801 $\dashrightarrow$ «次要服务» |16-bit 标准服务UUID<br>或者<br>128-bit UUID 自定义服务UUID|只读,无须认证或授权|
 
+下述两幅图可以帮助读者更好地理解服务申请明：
+1. 16-bit UUID
+   ![](https://docdisk.wireless-tech.cn/img/2022/12/09/16-bit-UUID_20221209000458757676.png)
+2. 128-bit UUID
+   ![](https://docdisk.wireless-tech.cn/img/2022/12/09/128-bit-UUID_20221209000502926275.png)
 #### 4.5.1.1.1 UUID
 从上文可知，服务的UUID分为**16-bit**和**128-bit**；其实本质上所有的UUID都是128-bit，但是为了减少数据传输时的开销，所以蓝牙联盟提前定义了一些标准的服务或者特征，而它们全部用16-bit UUID来表示；而那些不是蓝牙联盟定义的服务或者特征UUID，则必须采用128-bit来表示。当然，如果需要将自定义的128-bit的UUID变成16-bit的UUID，则可以向蓝牙联盟申请并支付3000美金即可。
 
