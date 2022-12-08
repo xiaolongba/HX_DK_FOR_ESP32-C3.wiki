@@ -1157,17 +1157,17 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 |  属性句柄   | 属性类型  |  属性值   | 属性权限  |
 |  ----  | ----  |----  | ----  |
 | 0xNNNN  | UUID 0x2800 $\dashrightarrow$ «主要服务» <br>或者<br>UUID 0x2801 $\dashrightarrow$ «次要服务» |16-bit 标准服务UUID<br>或者<br>128-bit UUID 自定义服务UUID|只读,无须认证或授权|
+
 #### 4.5.1.1.1 UUID
-从上文可知，服务的UUID分为**16bit**和**128bit**；其实本质上所有的UUID都是128bit，但是为了减少数据传输时的开销，所以蓝牙联盟提前定义了一些标准的服务或者特征，而它们全部用16bit UUID来表示；而那些不是蓝牙联盟定义的服务或者特征UUID，则必须采用128bit来表示。当然，如果需要将自己的128bit的UUID变成16bit的UUID，则可以向蓝牙联盟申请并支付3000美金即可。Bluetooth_Base_UUID and has the value 00000000-0000-1000-8000-
-00805F9B34FB. 
-0x180F -> Battery Service UUID (128-bit UUID: 0000180F-0000-1000-8000-00805F9B34FB)
-0x2A00 -> Device Name Characteristic UUID (128-bit UUID: 00002A00-0000-1000-8000-00805F9B34FB)
+从上文可知，服务的UUID分为**16-bit**和**128-bit**；其实本质上所有的UUID都是128-bit，但是为了减少数据传输时的开销，所以蓝牙联盟提前定义了一些标准的服务或者特征，而它们全部用16-bit UUID来表示；而那些不是蓝牙联盟定义的服务或者特征UUID，则必须采用128-bit来表示。当然，如果需要将自定义的128-bit的UUID变成16-bit的UUID，则可以向蓝牙联盟申请并支付3000美金即可。
 
-128-bit value = 16-bit-value * 2^96 + BluetoothBaseUUID
+针对蓝牙联盟提前定义的服务或者特征UUID而言，它们128-bit格式的UUID是基于**Bluetooth_Base_UUID**来显示的，其中Bluetooth_Base_UUID为<code>00000000-0000-1000-8000-00805F9B34FB</code>，例如：
+1. 0x180F $\dashrightarrow$ 电池服务UUID (**128-bit UUID: 0000180F-0000-1000-8000-00805F9B34FB**)
+2. 0x2A00 $\dashrightarrow$ 设备名称特征UUID (**128-bit UUID: 00002A00-0000-1000-8000-00805F9B34FB**)
 
-So, to create a UUID for your custom services and characteristics you would:
+具体的计算公式如下：
+> 128-bit的值 = 16-bit值 * 2^96 + BluetoothBaseUUID
 
-Use a website such as [GUID Generator](https://www.guidgenerator.com/online-guid-generator.aspx) to generate a UUID (or multiple UUIDs)
-Make sure it does not conflict with a reserved UUID (avoid any containing  XXXXXXXX-0000-1000-8000-00805F9B34FB where XXXXXXXX is any number)
+当需要创建自己的服务或特征UUID时，可以借助现成的[GUID Generator](https://www.guidgenerator.com/online-guid-generator.aspx)工具来生成，但应该确保不要与现存的UUID冲突，同时也要避免任何使用包含<code>XXXXXXXX-0000-1000-8000-00805F9B34FB</code>的UUID，其中XXXXXXXX为任意值。
 
 ## 4.5.2 特征
