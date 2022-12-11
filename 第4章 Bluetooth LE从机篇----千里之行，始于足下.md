@@ -105,6 +105,7 @@
   - [4.5.1 服务](#451-服务)
     - [4.5.1.1 服务定义](#4511-服务定义)
       - [4.5.1.1.1 UUID](#45111-uuid)
+    - [4.5.1.2 包括定义](#4512-包括定义)
   - [4.5.2 特征](#452-特征)
 
 # 4.1 Bluetooth LE地址类型
@@ -1174,5 +1175,19 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 > 128-bit的值 = 16-bit值 * 2^96 + BluetoothBaseUUID
 
 当需要创建自己的服务或特征UUID时，可以借助现成的[GUID Generator](https://www.guidgenerator.com/online-guid-generator.aspx)工具来生成，但应该确保不要与现存的UUID冲突，同时也要避免任何使用包含<code>XXXXXXXX-0000-1000-8000-00805F9B34FB</code>的UUID，其中XXXXXXXX为任意值。
+### 4.5.1.2 包括定义
+包括定义 **（Include Definition）** 仅包含一个包括申明 **（Include Declaration）**，主要用于在当前的服务中包括另外一个次要服务，其中它们的先后顺序如上述的[4.5.1.1 服务定义](#4511-服务定义)所述，而该定义的功能如[4.5.1 服务](#451-服务)中的次要服务所示，其数据格式如下：
 
+|  属性句柄   | 属性类型  |  属性值   | 属性权限  |
+|  ----| ----  |----  | ----  |
+| 0xNNNN  | «Include»的UUID$\dashrightarrow$ 0x2802 | 1. 包含的服务的属性句柄 <br>2. 结束组句柄<br>3. 服务UUID **（只有当服务UUID是16-bit时才存在）**|只读,无须认证或授权|
+
+其中，属性类型固定为0x2802，而属性值则描述包括的服务的相关信息，有点类似于指针指向这个被包括的服务的位置，详情如下图所示：
+
+![](https://docdisk.wireless-tech.cn/img/2022/12/11/included_service_info_20221211234443528249.png)
+
+由上图可知，被包括的这个服务的属性句柄为11，且该服务最后的句柄值为13，而该服务的UUID为**Tx Power$\dashrightarrow$0x2A07**，进而可以得出被包括的这个服务只有一个特征，其属性排列顺序如下：
+> 句柄11$\dashrightarrow$Tx Power服务申明$\dashrightarrow$句柄12$\dashrightarrow$特征申明$\dashrightarrow$句柄13$\dashrightarrow$特征Tx Power Level
+
+更多关于特征的相关内容，可以参考下一章节[4.5.2 特征](#452-特征)。
 ## 4.5.2 特征
