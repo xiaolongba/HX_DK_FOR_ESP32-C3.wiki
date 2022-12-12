@@ -1201,15 +1201,17 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 特征是服务不可或缺的重要组成部分，一个服务由若干个特征组成，从而实现这个服务所需的功能。同样的，对于Bluetooth LE设备而言，特征跟服务一样都是属性，只不过是抽象出来让人类更好理解的词汇；因此，特征也有特征定义，其顺序如下：
 > Characteristic Declaration $\dashrightarrow$ Characteristic Value Declaration $\dashrightarrow$ Characteristic Descriptor Declarations(>=0)
 
-其中，特征定义结束于：
+而特征定义结束于：
 1. 下一个特征声明的开始 
 2. 或服务声明的开始
 3. 或在最大属性句柄 **（0xFFFF）** 之后
 
-而特征声明的数据格式如下：
+其中，特征声明的数据格式如下：
 |  属性句柄   | 属性类型  |  属性值   | 属性权限  |
 |  ----| ----  |----  | ----  |
 | 0xNNNN  | «Characteristic»的UUID$\dashrightarrow$ 0x2803 | 1. 特征属性<br>2. 特征值属性句柄<br>3. 特征UUID |只读,无须认证或授权|
+
+我们可以看出，特征声明的主要内容是指明了特征值的属性、句柄以及UUID。为了更好地阐述和理解特征的数据结构，以下图为例：
 
 ### 4.5.2.1 特征值
 ### 4.5.2.2 描述符
