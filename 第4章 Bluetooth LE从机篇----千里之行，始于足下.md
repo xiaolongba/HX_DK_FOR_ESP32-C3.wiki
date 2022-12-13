@@ -1211,7 +1211,9 @@ static esp_ble_gap_periodic_adv_params_t gs_m_periodic_adv_params = {
 |  ----| ----  |----  | ----  |
 | 0xNNNN  | «Characteristic»的UUID$\dashrightarrow$ 0x2803 | 1. 特征属性<br>2. 特征值属性句柄<br>3. 特征UUID |只读,无须认证或授权|
 
-我们可以看出，特征声明的主要内容是指明了特征值的属性、句柄以及UUID。为了更好地阐述和理解特征的数据结构，以下图为例：
+我们可以看出，特征声明的主要内容是指明了特征值的属性、句柄以及UUID。为了更好地阐述和理解特征声明的数据结构，以下图为例：
+
+![](https://docdisk.wireless-tech.cn/img/2022/12/13/Characteristic_Declaration_20221213235124998103.png)
 
 ### 4.5.2.1 特征值
 ### 4.5.2.2 描述符
